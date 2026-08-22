@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CIS-DF Practice Exam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#17202a}
+.wrap{max-width:900px;margin:auto;padding:24px}.card{background:#fff;border-radius:14px;padding:24px;box-shadow:0 4px 18px #0001}
+.top,.actions{display:flex;justify-content:space-between;gap:10px;align-items:center}.muted{color:#667085}
+.question{font-size:21px;line-height:1.45;font-weight:600;margin:22px 0}
+.option{display:block;border:1px solid #d0d5dd;border-radius:10px;padding:14px;margin:10px 0;cursor:pointer}
+.btn{border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer}.primary{background:#18c964;color:white}.secondary{background:#e9eef3}
+.bar{height:8px;background:#e5e7eb;border-radius:10px;overflow:hidden;margin:16px 0}.fill{height:100%;background:#18c964}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:8px}.qnum{padding:9px;border:1px solid #d0d5dd;border-radius:7px;background:white}
+.current{background:#18c964;color:white}.done{border-color:#18c964}.start{text-align:center;padding:35px}.result{text-align:center;font-size:28px;font-weight:800;margin:25px}.review{padding:15px 0;border-top:1px solid #eee}.correct{color:#067647}.wrong{color:#b42318}
+@media(max-width:600px){.wrap{padding:10px}.card{padding:16px}.question{font-size:18px}}
+</style>
+</head>
+<body><div class="wrap"><div class="card" id="app"></div></div>
+<script>
+const questions=[
+["When integrating data into the CMDB using Import Sets and Transform Maps, which type of script is added to ensure the data is processed through the Identification and Reconciliation Engine (IRE)?",["onComplete","onBefore","onStart","onAfter"],3],
+["Which CMDB Health Dashboard scorecard tracks CIs and CI classes that are missing key data?",["Compliance","Correctness","Completeness"],2],
+["A Configuration Manager wants to use the Unified Map. Where would it be accessed?",["CI Class Manager","CMDB Workspace","CMDB Data Manager"],1],
+["Which groups are synchronized to CIs from a Technology Management Offering and Dynamic CI Groups?",["Approval Group and Owned by Group","Managed by Group and Support Group","Approval Group and Support Group","CMDB Group and Support Group"],1],
+["Which type of CMDB Data Manager policy creates tasks assigned individually to update fields on a CI record?",["Compliance","Audit","Attestation","Certification"],3],
+["Which CMDB Data Manager policy confirms that all servers actually exist in the data center?",["Attestation","Delete","Retire","Archive","Certification"],0],
+["Which use case requires information objects?",["Event Operations wants to automate events into incidents","Asset Management wants to understand asset lifecycle compliance","SecOps wants to understand operational risk in the Business Application context","Business Service Management wants operational impact for consumer parties","Customer Service wants proactive case management"],2],
+["Which field is used to calculate the duration of the Correctness Scorecard metric?",["Last modified on (last_modified)","Created (sys_created_on)","Updated (sys_updated_on)","First discovered (first_discovered)","Most recent discovery (last_discovery)"],4],
+["What needs to happen to generate CMDB Health scores?",["The scheduled jobs for the CMDB Health Dashboard must be activated","Nothing; scores are calculated by default","The CMDB health calculation plugin must be installed"],0],
+["Which type of CMDB Data Manager policy compares actual specified field values with expected values defined in a template?",["Audit","Duplicate","Orphan","Required","Recommended","Stale CIs"],0]
+];
+let i=0,answers=Array(questions.length).fill(null),started=false,finished=false;
+function render(){
+ const a=document.getElementById("app");
+ if(!started){a.innerHTML='<div class="start"><h1>CIS-DF Practice Exam</h1><p class="muted">Practice exam interface. Questions are shown one at a time.</p><p><b>'+questions.length+'</b> questions loaded.</p><button class="btn primary" onclick="start()">Start Exam</button></div>';return}
+ if(finished){result();return}
+ const q=questions[i], ans=answers[i];
+ let opts=q[1].map((v,j)=>'<label class="option"><input type="radio" name="o" '+(ans===j?'checked':'')+' onchange="pick('+j+')"> '+String.fromCharCode(65+j)+'. '+v+'</label>').join("");
+ a.innerHTML='<div class="top"><b>Question '+(i+1)+' of '+questions.length+'</b><button class="btn secondary" onclick="finish()">Finish</button></div><div class="bar"><div class="fill" style="width:'+((i+1)/questions.length*100)+'%"></div></div><div class="grid">'+questions.map((_,n)=>'<button class="qnum '+(n===i?'current ':'')+(answers[n]!=null?'done':'')+'" onclick="go('+n+')">'+(n+1)+'</button>').join("")+'</div><div class="question">'+q[0]+'</div>'+opts+'<div class="actions"><button class="btn secondary" onclick="prev()">Back</button><button class="btn primary" onclick="next()">'+(i===questions.length-1?'Finish':'Next')+'</button></div>';
+}
+function start(){started=true;render()} function pick(n){answers[i]=n}
+function next(){if(i<questions.length-1)i++;else finish();render()} function prev(){if(i>0)i--;render()} function go(n){i=n;render()} function finish(){finished=true;render()}
+function result(){
+ let score=questions.reduce((s,q,n)=>s+(answers[n]===q[2]?1:0),0);
+ document.getElementById("app").innerHTML='<h1>Exam Complete</h1><div class="result">'+score+' / '+questions.length+' ('+Math.round(score/questions.length*100)+'%)</div>'+
+ questions.map((q,n)=>'<div class="review"><b>Q'+(n+1)+'. '+q[0]+'</b><p class="'+(answers[n]===q[2]?'correct':'wrong')+'">'+(answers[n]===q[2]?'Correct':'Incorrect')+'</p><p>Your answer: '+(answers[n]==null?'Not answered':String.fromCharCode(65+answers[n]))+'</p><p>Correct answer: '+String.fromCharCode(65+q[2])+'</p></div>').join("")+
+ '<div class="actions"><button class="btn primary" onclick="location.reload()">Start Again</button></div>';
+}
+render();
+</script></body></html>
